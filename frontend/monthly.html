@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ค่าบริการรายเดือน | ระบบบริการ</title>
+  <link rel="stylesheet" href="monthly.css">
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <!-- ส่วนหัวของเว็บไซต์ -->
+  <header>
+    <div class="logo">
+      <a href="./monthly.html">
+        <img src="NT-logo.png" alt="NT Logo">
+      </a>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="./monthly.html" class="active">ค่าบริการรายเดือน</a></li>
+        <li><a href="./equipment.html">ค่าเช่าอุปกรณ์</a></li>
+        <li><a href="./additional.html">บริการเสริม</a></li>
+        <li>
+          <label class="theme-switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li><button id="logoutBtn" class="logout-btn">
+          <img src="logout.png" alt="Logout" class="logout-icon">
+          Logout</button>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- เนื้อหาหลัก -->
+  <main>
+    <h1>รายการค่าบริการรายเดือน</h1>
+    <!-- <p>จัดการข้อมูลแพ็กเกจอินเทอร์เน็ต เช่น ชื่อแพ็กเกจ ความเร็ว และราคาต่อเดือน</p> -->
+
+    <!-- ส่วนค้นหาแพ็กเกจ -->
+    <div class="search-section">
+      <input type="text" id="searchBox" placeholder="🔍 ค้นหาแพ็กเกจ...">
+    </div>
+
+    <!-- ฟอร์มเพิ่มหรือแก้ไขแพ็กเกจ -->
+    <section class="form-section">
+      <h2>เพิ่ม / แก้ไขข้อมูลแพ็กเกจ</h2>
+
+      <div class="form-group">
+        <label>ชื่อแพ็กเกจ:</label>
+        <input type="text" id="packageName" placeholder="เช่น NT Fiber Pro 500" autocomplete="off">
+        <span class="error-message" id="errorPackageName"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ความเร็วอินเทอร์เน็ต (Mbps): <span class="required">*</span></label>
+        <input type="text" id="packageSpeed" placeholder="เช่น 500 หรือ 500/500" autocomplete="off">
+        <span class="error-message" id="errorPackageSpeed"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ราคาต่อเดือน (บาท): <span class="required">*</span></label>
+        <input type="number" id="packagePrice" placeholder="เช่น 599" min="0" step="0.01" autocomplete="off">
+        <span class="error-message" id="errorPackagePrice"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ประเภทบริการ:</label>
+        <select id="packageType">
+          <option value="">-- ไม่ระบุ --</option>
+          <option value="corporate">NT Corporate Internet</option>
+          <option value="corporate-lite">NT Corporate Internet Lite</option>
+        </select>
+        <span class="error-message" id="errorPackageType"></span>
+      </div>
+
+      <div class="form-group">
+        <label>รูปแบบการบริการ:</label>
+        <select id="serviceCategory">
+          <option value="">-- ไม่ระบุ --</option>
+          <option value="international">ต่างประเทศ(International)</option>
+          <option value="domestic">ภายในประเทศ(Domestic)</option>
+        </select>
+        <span class="error-message" id="errorServiceCategory"></span>
+      </div>
+
+      <button id="saveBtn" onclick="addPackage()">
+        <span class="btn-text">บันทึกข้อมูล</span>
+        <span class="btn-loading" style="display: none;">⏳ กำลังบันทึก...</span>
+      </button>
+    </section>
+
+    <!-- ตารางแสดงข้อมูลแพ็กเกจ -->
+    <section class="table-section">
+      <div class="table-header">
+        <h2>รายการแพ็กเกจทั้งหมด</h2>
+        <div class="table-controls">
+          <select id="serviceTypeFilter" aria-label="กรองประเภทบริการ">
+            <option value="all">All</option>
+            <option value="corporate">NT Corporate Internet</option>
+            <option value="corporate-lite">NT Corporate Internet Lite</option>
+          </select>
+        </div>
+      </div>
+
+      <table id="packageTable">
+        <thead>
+          <tr>
+            <th>ลำดับ</th>
+            <th>ชื่อแพ็กเกจ</th>
+            <th>ความเร็ว (Mbps)</th>
+            <th>ราคาต่อเดือน (บาท)</th>
+            <th>ประเภทบริการ</th>
+            <th>รูปแบบการบริการ</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- แถวข้อมูลจะถูกเติมโดย JavaScript -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Toast Notifications Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: flex;">
+    <div class="loading-content-new">
+      <div class="super-long-bar">
+        <div class="super-long-bar-inner">
+          <div class="loading-bar-fill"></div>
+        </div>
+        <span class="loading-rocket">
+          <img src="rocket.png" alt="Rocket">
+        </span>
+      </div>
+      <p class="loading-text">กำลังโหลดข้อมูล กรุณารอสักครู่...</p>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog -->
+  <div id="confirmDialog" class="confirm-dialog" style="display: none;">
+    <div class="confirm-dialog-content">
+      <div class="confirm-dialog-header">
+        <h3>ยืนยันการดำเนินการ</h3>
+      </div>
+      <div class="confirm-dialog-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="confirm-dialog-footer">
+        <button id="confirmCancel" class="btn-cancel">ยกเลิก</button>
+        <button id="confirmOk" class="btn-confirm">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Internet Connection Overlay -->
+  <div id="internetOverlay" class="internet-overlay" style="display: none;">
+    <div class="internet-content">
+      <div class="internet-icon">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div class="internet-spinner"></div>
+      <p class="internet-text">กรุณาเชื่อมต่ออินเทอร์เน็ต</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>© NT Corporate Internet &amp; NT Corporate Internet Lite</p>
+    </div>
+  </footer>
+
+  <!-- เรียกใช้สคริปต์ -->
+  <script src="monthly.js"></script>
+</body>
+</html>

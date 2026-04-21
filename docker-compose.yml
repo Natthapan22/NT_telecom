@@ -1,0 +1,114 @@
+# version: '3.9'  # Obsolete in newer Docker Compose versions
+
+services:
+  # ============================================
+  # PostgreSQL Database
+  # ============================================
+  db:
+    image: postgres:15-alpine
+    container_name: nt-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
+      POSTGRES_DB: ${DB_NAME:-mydata}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - nt-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-mydata}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # Backend API Server (Node.js + Express)
+  # ============================================
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: natthapan/project-nt:backend-latest
+    container_name: nt-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Override DB_HOST สำหรับ Docker network
+      DB_HOST: db
+      DB_PORT: 5432
+      # ใช้ค่าจาก .env สำหรับค่าอื่นๆ
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-8000}
+    ports:
+      - "${PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - nt-network
+    healthcheck:
+      # Health check ภายใน container (ใช้ 127.0.0.1 แทน postgres)
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ============================================
+  # Frontend Static Server (Nginx)
+  # ============================================
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: natthapan/project-nt:frontend-latest
+    container_name: nt-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"  # HTTP port
+      - "${HTTPS_PORT:-8443}:443"  # HTTPS port (default: 8443:443 หรือใช้ 443:443 สำหรับ production)
+    volumes:
+      # Mount SSL certificates folder (read-only)
+      # ต้องมีไฟล์ cert.pem และ key.pem ในโฟลเดอร์ ./certs/
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - backend
+    networks:
+      - nt-network
+    healthcheck:
+      # Health check ภายใน container (ใช้ 127.0.0.1)
+      # ตรวจสอบ HTTPS endpoint ถ้ามี SSL certificate
+      # ถ้าไม่มี SSL certificate จะ fallback ไปใช้ HTTP
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider --no-check-certificate https://127.0.0.1:443/login.html 2>/dev/null || wget --quiet --tries=1 --spider http://127.0.0.1:8080/login.html"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+# ============================================
+# Networks
+# ============================================
+# หมายเหตุ: Network เป็น external: true ต้องสร้างก่อนด้วยคำสั่ง:
+#   docker network create nt-network
+# หรือเปลี่ยนเป็น internal network โดยลบ external: true และ name
+networks:
+  nt-network:
+    external: true
+    name: nt-network
+
+# ============================================
+# Volumes
+# ============================================
+# หมายเหตุ: Volume เป็น external: true ต้องสร้างก่อนด้วยคำสั่ง:
+#   docker volume create postgres-data
+# หรือเปลี่ยนเป็น internal volume โดยลบ external: true และ name
+volumes:
+  postgres-data:
+    external: true
+    name: postgres-data
+

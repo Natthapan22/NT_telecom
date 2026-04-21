@@ -1,0 +1,970 @@
+/* ========== Dark/Light Mode Variables ========== */
+:root {
+  /* Light Mode Colors */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-header: gray;
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --border-color: #ccc;
+  --input-bg: #ffffff;
+  --input-border: #ccc;
+  --table-bg: #ffffff;
+  --table-hover: #f9f9f9;
+  --button-bg: #004aad;
+  --button-hover: #00327a;
+  --error-color: #e74c3c;
+  --success-color: #27ae60;
+  --toast-bg: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] {
+  /* Dark Mode Colors */
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d2d;
+  --bg-header: gray;
+  --text-primary: #e0e0e0;
+  --text-secondary: #b0b0b0;
+  --border-color: #444;
+  --input-bg: #2d2d2d;
+  --input-border: #444;
+  --table-bg: #252525;
+  --table-hover: #333;
+  --button-bg: #4a90e2;
+  --button-hover: #357abd;
+  --error-color: #ff6b6b;
+  --success-color: #51cf66;
+  --toast-bg: #2d2d2d;
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+/* ตั้งค่าพื้นฐานของหน้าเว็บ */
+body {
+  font-family: "Prompt", sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ส่วนหัวของเว็บไซต์ */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-header);
+  color: white;
+  padding: 10px 30px;
+  transition: background-color 0.3s ease;
+}
+
+/* โลโก้ */
+header img {
+  height: 50px;
+}
+
+/* เมนูนำทาง */
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+/* ลิงก์ในเมนู */
+nav ul li a {
+  color: yellow;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* ลิงก์ที่ active (แพ็กเกจที่เกี่ยวข้อง) */
+nav ul li a.active {
+  color: #ffd700; /* สีทองเข้มสำหรับ light mode */
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+}
+
+/* ปรับสี active link ในโหมด dark mode ให้เด่นชัดขึ้น */
+[data-theme="dark"] nav ul li a.active {
+  color: #ffeb3b; /* สีเหลืองสว่าง */
+  text-shadow: 0 0 10px rgba(255, 235, 59, 0.8), 0 0 20px rgba(255, 235, 59, 0.4);
+  font-weight: 700;
+}
+
+/* เนื้อหาหลัก */
+main {
+  padding: 20px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+
+/* ตารางข้อมูล */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+table, th, td {
+  border: 1px solid var(--border-color);
+}
+
+table {
+  background-color: var(--table-bg);
+}
+
+tbody tr:hover {
+  background-color: var(--table-hover);
+}
+
+th, td {
+  padding: 10px;
+  text-align: center;
+}
+
+/* ปุ่ม */
+button {
+  background: var(--button-bg);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background: var(--button-hover);
+}
+
+/* ========== Theme Toggle Switch ========== */
+.theme-switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
+}
+
+.theme-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: 0.4s;
+  border-radius: 30px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "☀️";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.theme-switch input:checked + .slider {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.theme-switch input:checked + .slider:before {
+  transform: translateX(30px);
+  content: "🌙";
+}
+
+.theme-switch input:focus + .slider {
+  box-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.slider:hover {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+/* กล่องฟอร์ม */
+.form-group {
+  margin-bottom: 10px;
+}
+
+/* กล่องข้อความ input */
+input {
+  padding: 5px;
+  width: 200px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--button-bg);
+}
+
+
+select {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+
+/* Input with unit wrapper */
+.input-with-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.input-with-unit input {
+  margin: 0;
+}
+
+.input-unit {
+  color: #666;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+#logoutBtn {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+#logoutBtn:hover {
+  background-color: #c0392b;
+}
+
+#logoutBtn {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: "Prompt", sans-serif;
+  font-size: 16px;                   
+  transition: 0.2s;
+}
+
+
+.logout-btn:hover {
+  background-color: #e03e3e;
+  transform: scale(1.05);
+}
+
+.logout-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- ปุ่ม Logout ให้กลมกลืนกับเมนูหลัก ---------- */
+.logout-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #e74c3c;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  font-family: "Prompt", sans-serif;
+  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  transition: 0.2s ease;
+}
+
+.logout-link:hover {
+  background-color: #c0392b;
+  transform: scale(1.05);
+}
+
+/* ---------- ไอคอน Logout ---------- */
+.logout-icon {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(1); /* ทำให้ภาพ logout สีขาว */
+}
+
+/* ---------- จัดเมนูให้อยู่ตรงแนวเดียวกัน ---------- */
+nav ul {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+nav ul li {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- ฟีเจอร์ติ๊กเลือกลบหลายรายการ ---------- */
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#serviceTypeFilter {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#serviceTypeFilter:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.2);
+}
+
+.service-subtext {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+
+.select-all-btn:hover, .clear-selection-btn:hover {
+  background-color: #2980b9;
+}
+
+#selectAllCheckbox {
+  transform: scale(1.5);
+  cursor: pointer;
+}
+
+.package-checkbox {
+  transform: scale(1.5);
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+}
+
+/* ปรับคอลัมน์ checkbox ให้แคบแบบเกือบเท่า checkbox */
+#packageTable th:first-child,
+#packageTable td:first-child {
+  width: 30px;
+  text-align: center;
+  padding: 2px;
+}
+
+/* ========== Validation Error Messages ========== */
+.error-message {
+  display: block;
+  color: var(--error-color);
+  font-size: 12px;
+  margin-top: 4px;
+  min-height: 16px;
+  font-weight: 500;
+}
+
+.required {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.form-group input:invalid,
+.form-group select:invalid {
+  border-color: #e74c3c;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #004aad;
+}
+
+.form-group.has-error input,
+.form-group.has-error select {
+  border-color: #e74c3c;
+  border-width: 2px;
+}
+
+/* ========== Toast Notifications ========== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.toast-container.center {
+  top: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  right: auto !important;
+  max-width: 500px;
+}
+
+.toast {
+  background: var(--toast-bg);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 12px var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  animation: slideInRight 0.3s ease-out;
+  border-left: 4px solid;
+  position: relative;
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.toast.success {
+  border-left-color: var(--success-color);
+  background: var(--toast-bg);
+  color: var(--text-primary);
+  min-width: 350px;
+  font-size: 16px;
+}
+
+.toast.error {
+  border-left-color: var(--error-color);
+  background: var(--toast-bg);
+  color: var(--text-primary);
+}
+
+.toast.warning {
+  border-left-color: #ffc107;
+  background: var(--toast-bg);
+  color: var(--text-primary);
+}
+
+.toast.info {
+  border-left-color: var(--button-bg);
+  background: var(--toast-bg);
+  color: var(--text-primary);
+}
+
+.toast-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.toast-content {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.2);
+  animation: progressBar 3s linear forwards;
+}
+
+.toast.success .toast-progress {
+  background: rgba(40, 167, 69, 0.3);
+}
+
+.toast.error .toast-progress {
+  background: rgba(231, 76, 60, 0.3);
+}
+
+.toast.warning .toast-progress {
+  background: rgba(255, 193, 7, 0.3);
+}
+
+.toast.info .toast-progress {
+  background: rgba(0, 74, 173, 0.3);
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInCenter {
+  from {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.toast-container.center .toast {
+  animation: slideInCenter 0.3s ease-out;
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes slideOutCenter {
+  from {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0;
+  }
+}
+
+.toast-container.center .toast.slide-out {
+  animation: slideOutCenter 0.3s ease-out forwards;
+}
+
+@keyframes progressBar {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.toast.slide-out {
+  animation: slideOutRight 0.3s ease-out forwards;
+}
+
+/* ========== Loading Overlay ========== */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Loading Content Container */
+.loading-content-new {
+  text-align: center;
+  min-width: 400px;
+}
+
+.loading-overlay.reconnect-mode .loading-content-new {
+  animation: fadeInOverlay 0.4s ease-in-out;
+}
+
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Progress Bar Container */
+.super-long-bar {
+  width: 85%;
+  max-width: 600px;
+  height: 12px;
+  background: linear-gradient(90deg, #e0e0e0 0%, #f5f5f5 100%);
+  border: 2px solid;
+  border-image: linear-gradient(90deg, #666, yellow) 1;
+  border-radius: 20px;
+  overflow: visible;
+  position: relative;
+  margin: 0 auto 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.super-long-bar-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #666 0%, #888 50%, yellow 100%);
+  border-radius: 18px;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+  opacity: 0.4;
+  animation: fill-progress-reset 0.4s linear forwards;
+}
+
+.loading-overlay.reconnect-mode .loading-bar-fill {
+  animation: fill-progress-loop 1.4s linear infinite;
+}
+
+/* Rocket Icon */
+.loading-rocket {
+  position: absolute;
+  top: -70px;
+  left: 0%;
+  width: 60px;
+  height: 60px;
+  z-index: 999;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 12px rgba(255, 215, 0, 0.8));
+  user-select: none;
+  pointer-events: none;
+  animation: rocket-move 0.4s linear forwards;
+}
+
+.loading-overlay.reconnect-mode .loading-rocket {
+  animation: rocket-loop 1.4s linear infinite;
+}
+
+.loading-rocket img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes fill-progress-reset {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes fill-progress-loop {
+  0% {
+    width: 0%;
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0.8;
+  }
+}
+
+@keyframes rocket-move {
+  0% {
+    left: 0%;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    left: 100%;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes rocket-loop {
+  0% {
+    left: 0%;
+    transform: translateX(-50%) scale(0.98);
+    opacity: 0.6;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    transform: translateX(-50%) scale(1.02);
+    opacity: 1;
+  }
+}
+
+.loading-text {
+  color: white;
+  font-size: 18px;
+  margin-top: 10px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.loading-overlay.reconnect-mode .loading-text {
+  animation: pulse-text 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse-text {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ========== Button Loading State ========== */
+#saveBtn {
+  position: relative;
+  min-width: 150px;
+}
+
+#saveBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-loading {
+  display: none;
+}
+
+#saveBtn.loading .btn-text {
+  display: none;
+}
+
+#saveBtn.loading .btn-loading {
+  display: inline-block;
+}
+
+/* ========== Custom Confirm Dialog ========== */
+.confirm-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10001;
+}
+
+.confirm-dialog-content {
+  background: var(--bg-primary);
+  border-radius: 8px;
+  padding: 0;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 4px 20px var(--shadow);
+  animation: dialogSlideIn 0.3s ease-out;
+  color: var(--text-primary);
+}
+
+@keyframes dialogSlideIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.confirm-dialog-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+[data-theme="dark"] .confirm-dialog-header {
+  border-bottom: 1px solid #444;
+}
+
+.confirm-dialog-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.8), 0 0 12px rgba(255, 215, 0, 0.6), 0 0 16px rgba(255, 215, 0, 0.4);
+}
+
+.confirm-dialog-body {
+  padding: 24px;
+}
+
+.confirm-dialog-body p {
+  margin: 0;
+  font-size: 15px;
+  color: #666;
+  line-height: 1.5;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.7), 0 0 10px rgba(255, 215, 0, 0.5), 0 0 14px rgba(255, 215, 0, 0.3);
+}
+
+/* ปรับสีข้อความใน confirmation dialog ในโหมด dark mode */
+[data-theme="dark"] .confirm-dialog-header h3 {
+  color: #ffffff !important;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.8), 0 0 12px rgba(255, 215, 0, 0.6), 0 0 16px rgba(255, 215, 0, 0.4);
+}
+
+[data-theme="dark"] .confirm-dialog-body p {
+  color: #ffffff !important;
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.7), 0 0 10px rgba(255, 215, 0, 0.5), 0 0 14px rgba(255, 215, 0, 0.3);
+}
+
+.confirm-dialog-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+[data-theme="dark"] .confirm-dialog-footer {
+  border-top: 1px solid #444;
+}
+
+.btn-cancel,
+.btn-confirm {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.btn-cancel {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.btn-cancel:hover {
+  background: #e0e0e0;
+}
+
+.btn-confirm {
+  background: #e74c3c;
+  color: white;
+}
+
+.btn-confirm:hover {
+  background: #c0392b;
+}
+
+.btn-cancel:active,
+.btn-confirm:active {
+  transform: scale(0.98);
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+  background: var(--bg-secondary);
+}
+
+.empty-state td {
+  border: none;
+  padding: 0;
+}
+
+/* ========== Search Highlight ========== */
+mark {
+  background: #ffeb3b;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.site-footer {
+  background: #333;
+  border-top: 1px solid #2a2a2a;
+  margin-top: 60px;
+  padding: 32px 16px;
+}
+
+.site-footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.site-footer__inner p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f5f5f5;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.form-section {

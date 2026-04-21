@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ค่าเช่าอุปกรณ์ | ระบบบริการ</title>
+  <link rel="stylesheet" href="equipment.css?v=12">
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <!-- ส่วนหัวของเว็บไซต์ -->
+  <header>
+    <div class="logo">
+      <a href="./monthly.html">
+        <img src="NT-logo.png" alt="NT Logo">
+      </a>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="./monthly.html">ค่าบริการรายเดือน</a></li>
+        <li><a href="./equipment.html" class="active">ค่าเช่าอุปกรณ์</a></li>
+        <li><a href="./additional.html">บริการเสริม</a></li>
+        <li>
+          <label class="theme-switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider"></span>
+          </label>
+        </li>
+        <li><button id="logoutBtn" class="logout-btn">
+          <img src="logout.png" alt="Logout" class="logout-icon">
+          Logout</button>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- เนื้อหาหลัก -->
+  <main>
+    <h1>รายการค่าเช่าอุปกรณ์</h1>
+    <!-- <p>จัดการข้อมูลอุปกรณ์ เช่น ชื่ออุปกรณ์ รหัสอุปกรณ์ ราคาเช่าต่อเดือน และสถานะการใช้งาน</p> -->
+
+    <!-- ส่วนค้นหา -->
+    <div class="search-section">
+      <input type="text" id="searchBox" placeholder="🔍 ค้นหาชื่อหรือรหัสอุปกรณ์...">
+    </div>
+
+    <!-- ฟอร์มเพิ่มอุปกรณ์ -->
+    <section class="form-section">
+      <h2>เพิ่ม / แก้ไขข้อมูลอุปกรณ์</h2>
+
+      <div class="form-group">
+        <label>ประเภทบริการ:</label>
+        <select id="serviceType">
+          <option value="corporate">NT Corporate Internet</option>
+          <option value="corporate-lite">NT Corporate Internet Lite</option>
+        </select>
+        <span class="error-message" id="errorServiceType"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ชื่อหรือรหัสอุปกรณ์:</label>
+        <input type="text" id="equipmentName" placeholder="เช่น Router Fiber / DEV-001">
+        <span class="error-message" id="errorEquipmentName"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ขนาดพอร์ต (Mbps): <span class="required">*</span></label>
+        <input type="text" id="portSize" placeholder="เช่น 1000 / 10000">
+        <span class="error-message" id="errorPortSize"></span>
+      </div>
+
+      <div class="form-group">
+        <label>ราคาค่าเช่าต่อเดือน (บาท): <span class="required">*</span></label>
+        <input type="number" id="devicePrice" placeholder="เช่น 200" min="0" step="0.01">
+        <span class="error-message" id="errorDevicePrice"></span>
+      </div>
+
+      <button id="saveBtn" onclick="addDevice()">
+        <span class="btn-text">บันทึกข้อมูล</span>
+        <span class="btn-loading" style="display: none;">⏳ กำลังบันทึก...</span>
+      </button>
+    </section>
+
+    <!-- ตารางแสดงข้อมูล -->
+    <section class="table-section">
+      <div class="table-header">
+        <h2>รายการอุปกรณ์ทั้งหมด</h2>
+        <div class="table-controls">
+          <select id="deviceServiceTypeFilter" aria-label="กรองประเภทบริการ">
+            <option value="all">All</option>
+            <option value="corporate">NT Corporate Internet</option>
+            <option value="corporate-lite">NT Corporate Internet Lite</option>
+          </select>
+        </div>
+      </div>
+      <table id="deviceTable">
+        <thead>
+          <tr>
+            <th>ลำดับ</th>
+            <th>ชื่อ/รหัสอุปกรณ์</th>
+            <th>ประเภทบริการ</th>
+            <th>ขนาดพอร์ต (Mbps)</th>
+            <th>ค่าเช่าต่อเดือน (บาท)</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- แถวข้อมูลจะถูกเติมโดย JavaScript -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Toast Notifications Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: flex;">
+    <div class="loading-content-new">
+      <div class="super-long-bar">
+        <div class="super-long-bar-inner">
+          <div class="loading-bar-fill"></div>
+        </div>
+        <span class="loading-rocket">
+          <img src="rocket.png" alt="Rocket">
+        </span>
+      </div>
+      <p class="loading-text">กำลังโหลดข้อมูล กรุณารอสักครู่...</p>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog -->
+  <div id="confirmDialog" class="confirm-dialog" style="display: none;">
+    <div class="confirm-dialog-content">
+      <div class="confirm-dialog-header">
+        <h3>ยืนยันการดำเนินการ</h3>
+      </div>
+      <div class="confirm-dialog-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="confirm-dialog-footer">
+        <button id="confirmCancel" class="btn-cancel">ยกเลิก</button>
+        <button id="confirmOk" class="btn-confirm">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Internet Connection Overlay -->
+  <div id="internetOverlay" class="internet-overlay" style="display: none;">
+    <div class="internet-content">
+      <div class="internet-icon">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+          <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+          <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+          <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+          <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <div class="internet-spinner"></div>
+      <p class="internet-text">กรุณาเชื่อมต่ออินเทอร์เน็ต</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p>© NT Corporate Internet &amp; NT Corporate Internet Lite</p>
+    </div>
+  </footer>
+
+  <!-- เรียกใช้สคริปต์ -->
+  <script src="equipment.js"></script>
+
+  <!-- Inline script เพื่อซ่อน loading ทันทีที่ DOM พร้อม (fallback) -->
+</body>
+</html>

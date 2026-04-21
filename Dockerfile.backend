@@ -1,0 +1,36 @@
+# ใช้ Node.js LTS version
+FROM node:18-alpine
+
+# ตั้งค่า working directory
+WORKDIR /app
+
+# Copy package files (ใช้ package*.json เพื่อรองรับทั้ง package.json และ package-lock.json)
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci --only=production
+
+# Copy source code
+COPY server.js ./
+COPY db/ ./db/
+COPY models/ ./models/
+COPY routes/ ./routes/
+
+# สร้าง directory สำหรับ .env (ถ้ามี)
+RUN mkdir -p /app
+
+# Expose port 8000
+EXPOSE 8000
+
+# ตั้งค่า environment variables (สามารถ override ได้ตอนรัน)
+ENV NODE_ENV=production
+ENV PORT=8000
+
+# Health check - ตรวจสอบภายใน container (ใช้ 127.0.0.1)
+# ตั้งค่าให้สอดคล้องกับ docker-compose.yml
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:8000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+
+# รัน server
+CMD ["node", "server.js"]
+

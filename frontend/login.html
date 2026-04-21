@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ NT Service</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <div class="login-container">
+    <div class="login-box">
+        <h1>NT Service</h1>
+        <p class="subtitle">เข้าสู่ระบบ</p>
+
+    <div class="form-group">
+        <label for="username">ชื่อผู้ใช้ระบบ</label>
+        <input type="text" id="username" placeholder="ชื่อผู้ใช้" autocomplete="username">
+    </div>
+
+    <div class="form-group password-group">
+        <label for="password">รหัสผ่าน</label>
+        <div class="password-wrapper">
+        <input type="password" id="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password">
+        <button type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน">
+            <!--iconeye-->
+            <svg id="eyeOpen" viewBox="0 0 24 24" width="20" height="20"  fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg id="eyeClosed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <path d="M17.94 17.94A10.97 10.97 0 0112 19c-7 0-11-7-11-7a21.34 21.34 0 014.22-4.82M9.9 4.24A10.97 10.97 0 0112 5c7 0 11 7 11 7a21.55 21.55 0 01-3.62 4.44M1 1l22 22"></path>
+        </svg>
+        </button>
+    </div>
+</div>
+
+<button id="loginbtn" onclick="handleLogin()">เข้าสู่ระบบ</button>
+
+</div>
+</div>
+
+<!-- Modal สำหรับแจ้งเตือน -->
+<div id="alertModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>แจ้งเตือน</h2>
+        </div>
+        <div class="modal-body">
+            <p id="modalMessage"></p>
+        </div>
+        <div class="modal-footer">
+            <button id="modalOkBtn" class="modal-btn">ตกลง</button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" class="loading-overlay" style="display: flex;">
+    <div class="loading-content-new">
+        <div class="super-long-bar">
+            <div class="super-long-bar-inner">
+                <div class="loading-bar-fill"></div>
+            </div>
+            <span class="loading-rocket">
+                <img src="rocket.png" alt="Rocket">
+            </span>
+        </div>
+        <p class="loading-text">รอสักครู่...</p>
+    </div>
+</div>
+
+<!-- Internet Connection Overlay -->
+<div id="internetOverlay" class="internet-overlay" style="display: none;">
+    <div class="internet-content">
+        <div class="internet-icon">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+        </div>
+        <div class="internet-spinner"></div>
+        <p class="internet-text">กรุณาเชื่อมต่ออินเทอร์เน็ต</p>
+    </div>
+</div>
+
+<script src="login.js"></script>
+</body>
+</html>
